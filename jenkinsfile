@@ -1,8 +1,6 @@
 pipeline {
     agent any 
-    options {
-        buildDiscardLogs(logRotator(numToKeepStr: '10'))
-    }
+
     parameters {
         choice(
                name : 'ACTION',
