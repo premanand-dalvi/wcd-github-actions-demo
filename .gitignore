@@ -1,3 +1,7 @@
 file.txt
 prem.txt
 karan.txt
+.terraform/
+*.tfstate*
+.terraform/
+*.tfstate*
