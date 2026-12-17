@@ -1,0 +1,66 @@
+pipeline {
+    agent any 
+    options {
+        buildDiscardLogs(logRotator(numToKeepStr: '10'))
+    }
+    parameters {
+        choice(
+               name : 'ACTION',
+               choices: ['apply','destroy'],
+            
+        )
+    }
+
+    stages {
+        stage('chechout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Terraform init and valiadateion') {
+            steps {
+                 sh 'terraform init -input=false'
+                 sh 'terraform validate'
+            }
+        }
+        stage('terraform Plan') {
+            steps {
+                script {
+                    if (params.ACTION == 'destroy') {
+                        sh 'terraform plan -destroy -out=tfplan -input=false'
+                    }
+                    else {
+                        sh 'terraform plan -out=tfplan -input=false'
+                    }
+                }
+            }
+        }
+        stage('manual Approvia') {
+            steps {
+                timeout(time: 15,unit: 'MINUTES') {
+                    input(
+                        message: "please review and give me feedback and response ${params.ACTION}",
+                        ok: 'APPROVE and PROCEED'
+                    )
+                }
+            }
+        }
+        stage('Terraform apply /destroy') {
+            steps {
+                sh 'terraform apply -input=false tfplan'
+            }
+        }
+    }
+    post {
+        always {
+            sh 'rm -f tfplan'
+        }
+        success {
+            echo "infra od"
+        }
+        failure {
+            echo "ookokok it is falid"
+        }
+    }
+    
+}
